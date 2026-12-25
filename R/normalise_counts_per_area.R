@@ -3,7 +3,7 @@
 #' This function calculates the original number of cells in the tissue slurry and then normalises these counts for the surface area of a coral fragment.
 #'
 #' @param data A data frame containing the cell counts and other relevant measurements. It should have columns `c1` to `c6` representing count replicates, `v_zoox`, `v_sw`, `w1`, `w2`, and `area`.
-#' @param v_ml_count A numeric value representing the volume in milliliters added into the counting chamber. Default is 0.01 mL (= 10 µL).
+#' @param v_ul_count A numeric value representing the volume in microliters added into the counting chamber. Default is 0.1 µL.
 #' @param v_ml_sw_added A numeric value representing the volume in milliliters of seawater added. Default is 3 mL.
 #' @param v_ml_sw_pipetted A numeric value representing the volume in milliliters of seawater pipetted. Default is 1 mL.
 #'
@@ -32,20 +32,34 @@
 #' }
 #'
 #' @export
-normalise_counts_per_area <- function(data,
-                                      v_ml_count = 0.01,
-                                      v_ml_sw_added = 3,
-                                      v_ml_sw_pipetted = 1) {
+normalise_counts_per_area <- function(
+  data,
+  v_ul_count = 0.1, # Volume in µL
+  v_ml_sw_added = 3,
+  v_ml_sw_pipetted = 1
+) {
   data <- data %>%
     dplyr::filter(.data$type == "sample")
 
   data %>%
-    tidyr::pivot_longer(cols = .data$c1:.data$c6,
-                        names_to = "count_replicate",
-                        values_to = "count_subsample") %>% #make long
-    dplyr::mutate(dillution_factor = .data$v_zoox / (.data$v_zoox + .data$v_sw)) %>%
-    dplyr::mutate(count_per_mL = 1000 * .data$count_subsample / (.data$dillution_factor * v_ml_count)) %>%
-    dplyr::mutate(count_per_sample = .data$count_per_mL * (v_ml_sw_added / v_ml_sw_pipetted) * (.data$w_slurry2 / .data$w_slurry1)) %>%
-    dplyr::mutate(count_per_cm2 = .data$count_per_sample /.data$ area) %>%
+    tidyr::pivot_longer(
+      cols = .data$c1:.data$c6,
+      names_to = "count_replicate",
+      values_to = "count_subsample"
+    ) %>% #make long
+    dplyr::mutate(
+      dillution_factor = .data$v_zoox / (.data$v_zoox + .data$v_sw)
+    ) %>%
+    dplyr::mutate(
+      count_per_mL = 1000 *
+        .data$count_subsample /
+        (.data$dillution_factor * v_ul_count)
+    ) %>%
+    dplyr::mutate(
+      count_per_sample = .data$count_per_mL *
+        (v_ml_sw_added / v_ml_sw_pipetted) *
+        (.data$w_slurry1 / .data$w_slurry2)
+    ) %>%
+    dplyr::mutate(count_per_cm2 = .data$count_per_sample / .data$area) %>%
     dplyr::select(.data$sample_id, .data$count_replicate, .data$count_per_cm2)
 }

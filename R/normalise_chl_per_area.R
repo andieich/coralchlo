@@ -36,20 +36,22 @@
 #' }
 #'
 #' @export
-normalise_chl_per_area <- function(data,
-                                    pl = 1,
-                                    v_ml_sw_added = 3,
-                                    v_ml_sw_pipetted = 1,
-                                    path_to_biotekfolder,
-                                    is_googledrive = FALSE,
-                                    download_directory = NA,
-                                    plot = TRUE){
-
+normalise_chl_per_area <- function(
+  data,
+  pl = 1,
+  v_ml_sw_added = 3,
+  v_ml_sw_pipetted = 1,
+  path_to_biotekfolder,
+  is_googledrive = FALSE,
+  download_directory = NA,
+  plot = TRUE
+) {
   # Get photometer data
-  data_photometer <- import_biotek2_files(path_to_biotekfolder = path_to_biotekfolder,
-                                          is_googledrive = is_googledrive,
-                                          download_directory = download_directory)
-
+  data_photometer <- import_biotek2_files(
+    path_to_biotekfolder = path_to_biotekfolder,
+    is_googledrive = is_googledrive,
+    download_directory = download_directory
+  )
 
   # all files from metadata in read into data_photometer?
   fn_metadata <- data$filename %>%
@@ -61,15 +63,19 @@ normalise_chl_per_area <- function(data,
   missing_files <- dplyr::setdiff(fn_metadata, fn_data_photometer)
 
   if (length(missing_files) > 0) {
-    stop("The following filenames in `fn_metadata` were not found in `fn_data_photometer`:\n",
-            paste(missing_files, collapse = "\n"))
+    stop(
+      "The following filenames in `fn_metadata` were not found in `fn_data_photometer`:\n",
+      paste(missing_files, collapse = "\n")
+    )
   }
 
   # transform metadata to long df, i.e. position of replicate measurement in 2 rows
   data_long <- data %>%
-    tidyr::pivot_longer(cols = c('m1', 'm2'),
-                 names_to = 'measurement',
-                 values_to = 'position')
+    tidyr::pivot_longer(
+      cols = c('m1', 'm2'),
+      names_to = 'measurement',
+      values_to = 'position'
+    )
 
   # test for duplicated positions
   verify_unique_positions(data_long)
@@ -77,55 +83,73 @@ normalise_chl_per_area <- function(data,
   verify_positions(data_long, data_photometer)
 
   # combine metadata sheet and photometer data
-  data_chlorophyll <- left_join(data_long, data_photometer,
-              by = c("filename", "position"))
+  data_chlorophyll <- left_join(
+    data_long,
+    data_photometer,
+    by = c("filename", "position")
+  )
 
   # separate blanks and calculate mean per file name (= measurement)
   data_blanks <- data_chlorophyll %>%
     dplyr::filter(.data$type == "blank") %>%
     dplyr::group_by(.data$filename) %>%
     dplyr::summarise(
-              mean_abs_663 = round(mean(.data$abs_663),3),
-              mean_abs_630 = round(mean(.data$abs_630),3),
-              mean_abs_750 = round(mean(.data$abs_750),3),
-              mean_abs_470 = round(mean(.data$abs_470),3)) %>%
+      mean_abs_663 = round(mean(.data$abs_663), 3),
+      mean_abs_630 = round(mean(.data$abs_630), 3),
+      mean_abs_750 = round(mean(.data$abs_750), 3),
+      mean_abs_470 = round(mean(.data$abs_470), 3)
+    ) %>%
     dplyr::ungroup()
 
-
-  if(nrow(data_blanks) == 0){
+  if (nrow(data_blanks) == 0) {
     stop("No blank samples in metadata sheet")
   }
-
-
 
   # blank correct measurements
   data_chlorophyll <- data_chlorophyll %>%
     left_join(data_blanks, by = "filename") %>%
-    mutate(abs_663_c = round(.data$abs_663 - .data$mean_abs_663,3),
-           abs_630_c = round(.data$abs_630 - .data$mean_abs_630,3),
-           abs_750_c = round(.data$abs_750 - .data$mean_abs_750,3),
-           abs_470_c = round(.data$abs_470 - .data$mean_abs_470,3))
+    mutate(
+      abs_663_c = round(.data$abs_663 - .data$mean_abs_663, 3),
+      abs_630_c = round(.data$abs_630 - .data$mean_abs_630, 3),
+      abs_750_c = round(.data$abs_750 - .data$mean_abs_750, 3),
+      abs_470_c = round(.data$abs_470 - .data$mean_abs_470, 3)
+    )
 
   # plot the values for blanks and samples for each wavelength for each filename
   # this helps e.g. to find false blank measurements
-  if (plot){
+  if (plot) {
     plot_abs <- data_chlorophyll %>%
-      dplyr::select(.data$sample_id,
-                    .data$type,
-                    .data$filename,
-                    .data$abs_663_c : .data$abs_470_c) %>%
-      tidyr::pivot_longer(.data$abs_663_c : .data$abs_470_c,
-                          names_to = "wavelength",
-                          values_to = "absorption") %>%
-      ggplot2::ggplot(ggplot2::aes(x = .data$filename, y = .data$absorption, col = .data$type))+
-      ggplot2::geom_point(position = ggplot2::position_jitterdodge(jitter.width = .3, dodge.width = .6), shape = 21)+
-      ggplot2::facet_wrap(~wavelength, scales = "free_y")+
+      dplyr::select(
+        .data$sample_id,
+        .data$type,
+        .data$filename,
+        .data$abs_663_c:.data$abs_470_c
+      ) %>%
+      tidyr::pivot_longer(
+        .data$abs_663_c:.data$abs_470_c,
+        names_to = "wavelength",
+        values_to = "absorption"
+      ) %>%
+      ggplot2::ggplot(ggplot2::aes(
+        x = .data$filename,
+        y = .data$absorption,
+        col = .data$type
+      )) +
+      ggplot2::geom_point(
+        position = ggplot2::position_jitterdodge(
+          jitter.width = .3,
+          dodge.width = .6
+        ),
+        shape = 21
+      ) +
+      ggplot2::facet_wrap(~wavelength, scales = "free_y") +
       ggplot2::theme_minimal() +
-      ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, vjust = 0.5, hjust=1))
+      ggplot2::theme(
+        axis.text.x = ggplot2::element_text(angle = 90, vjust = 0.5, hjust = 1)
+      )
 
     print(plot_abs)
   }
-
 
   # filter only samples
   data_chlorophyll <- data_chlorophyll %>%
@@ -133,34 +157,50 @@ normalise_chl_per_area <- function(data,
 
   # calculate chlorophyll with formula in Jeffrey & Humphrey (1975), correct for volume
   data_chlorophyll <- data_chlorophyll %>%
-    dplyr::mutate(chl_a_subsample = 11.43 * (.data$abs_663_c - .data$abs_750_c) / pl - 0.64 * (.data$abs_630_c - .data$abs_750_c)/pl) %>% #in µg per mL
-    dplyr::mutate(chl_a_per_sample = .data$chl_a_subsample * (v_ml_sw_added / v_ml_sw_pipetted) * (.data$w_slurry2 / .data$w_slurry1)) %>% # µg in whole sample. of V_slurry, 40 mL were centrifuged
-    dplyr::mutate(chl_a_per_cm2 = .data$chl_a_per_sample/.data$area) %>%
+    dplyr::mutate(
+      chl_a_subsample = 11.43 *
+        (.data$abs_663_c - .data$abs_750_c) /
+        pl -
+        0.64 * (.data$abs_630_c - .data$abs_750_c) / pl
+    ) %>% #in µg per mL
+    dplyr::mutate(
+      chl_a_per_sample = .data$chl_a_subsample *
+        (v_ml_sw_added / v_ml_sw_pipetted) *
+        (.data$w_slurry1 / .data$w_slurry2)
+    ) %>% # µg in whole sample. of V_slurry, 40 mL were centrifuged
+    dplyr::mutate(chl_a_per_cm2 = .data$chl_a_per_sample / .data$area) %>%
     #and filled up with 3 mL SSW, 1 mL of SSW was centrifuged and 1 mL acetone added, 0.5 mL acetone measured.
     # This is the absolute amount in the 40 mL that were centrifuged
     # (w2 / w1) is multiplied to consider that V_slurry was more than 40 mL
 
-
     #similarly, calculate chl c2
-    dplyr::mutate(chl_c2_subsample = 27.09 * (.data$abs_630_c - .data$abs_750_c) / pl - 3.63 * (.data$abs_663_c - .data$abs_750_c)/pl) %>% #in µg per mL
-    dplyr::mutate(chl_c2_per_sample = .data$chl_c2_subsample * (v_ml_sw_added / v_ml_sw_pipetted) * (.data$w_slurry2 / .data$w_slurry1)) %>% # µg in whole sample. of V_slurry, 40 mL were centrifuged
-      dplyr::mutate(chl_c2_per_cm2 = .data$chl_c2_per_sample/.data$area)
-
+    dplyr::mutate(
+      chl_c2_subsample = 27.09 *
+        (.data$abs_630_c - .data$abs_750_c) /
+        pl -
+        3.63 * (.data$abs_663_c - .data$abs_750_c) / pl
+    ) %>% #in µg per mL
+    dplyr::mutate(
+      chl_c2_per_sample = .data$chl_c2_subsample *
+        (v_ml_sw_added / v_ml_sw_pipetted) *
+        (.data$w_slurry1 / .data$w_slurry2)
+    ) %>% # µg in whole sample. of V_slurry, 40 mL were centrifuged
+    dplyr::mutate(chl_c2_per_cm2 = .data$chl_c2_per_sample / .data$area)
 
   # clean
   data_chlorophyll <- data_chlorophyll %>%
     dplyr::rename(measurement_replicate = .data$measurement) %>%
-    dplyr::select(.data$sample_id,
-                  .data$measurement_replicate,
-                  .data$chl_a_per_cm2,
-                  .data$chl_c2_per_cm2) %>%
+    dplyr::select(
+      .data$sample_id,
+      .data$measurement_replicate,
+      .data$chl_a_per_cm2,
+      .data$chl_c2_per_cm2
+    ) %>%
     #total chl
     dplyr::mutate(chl_tot_per_cm2 = .data$chl_a_per_cm2 + .data$chl_c2_per_cm2)
 
-
   return(data_chlorophyll)
 }
-
 
 
 #' Verify Unique Positions per Filename
@@ -183,8 +223,7 @@ normalise_chl_per_area <- function(data,
 #' @export
 verify_unique_positions <- function(data) {
   duplicated_positions <- data %>%
-    dplyr::group_by(.data$filename,
-                    .data$position) %>%
+    dplyr::group_by(.data$filename, .data$position) %>%
     dplyr::filter(dplyr::n() > 1) %>%
     dplyr::ungroup()
 
@@ -196,7 +235,13 @@ verify_unique_positions <- function(data) {
         dplyr::filter(.data$filename == !!filename) %>%
         dplyr::pull(.data$position)
 
-      stop("In the metadata sheet for ", filename, ", the following positions are duplicated:\n", paste(unique(positions), collapse = ", "), "\n\n")
+      stop(
+        "In the metadata sheet for ",
+        filename,
+        ", the following positions are duplicated:\n",
+        paste(unique(positions), collapse = ", "),
+        "\n\n"
+      )
     }
 
     return(FALSE)
@@ -240,7 +285,13 @@ verify_positions <- function(data_1, data_2) {
         dplyr::filter(.data$filename == !!filename) %>%
         dplyr::pull(.data$position)
 
-      stop("The follwong positions in the metadata sheet for ", filename, " do not exist in the photometer data:\n ", paste(positions, collapse = ", "), "\n\n")
+      stop(
+        "The follwong positions in the metadata sheet for ",
+        filename,
+        " do not exist in the photometer data:\n ",
+        paste(positions, collapse = ", "),
+        "\n\n"
+      )
     }
 
     return(FALSE)
@@ -248,6 +299,3 @@ verify_positions <- function(data_1, data_2) {
     return(TRUE)
   }
 }
-
-
-

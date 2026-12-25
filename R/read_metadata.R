@@ -18,20 +18,22 @@
 #' }
 #'
 #' @export
-read_metadata <- function(googlesheets_link,
-                          method = "criobe"){
-
+read_metadata <- function(googlesheets_link, method = "criobe") {
   #get chl a and overview sheet and explicitly ask for all needed columns
-  dat_overview <- googlesheets4::read_sheet(googlesheets_link,
-                       sheet = "1. Overview&Chl") %>%
+  dat_overview <- googlesheets4::read_sheet(
+    googlesheets_link,
+    sheet = "1. Overview&Chl"
+  ) %>%
     janitor::clean_names() %>%
-    dplyr::select(.data$sample_id,
-                  .data$type,
-                  .data$w_slurry1,
-                  .data$w_slurry2,
-                  .data$m1,
-                  .data$m2,
-                  .data$filename)
+    dplyr::select(
+      .data$sample_id,
+      .data$type,
+      .data$w_slurry1,
+      .data$w_slurry2,
+      .data$m1,
+      .data$m2,
+      .data$filename
+    )
 
   # Find duplicated sample IDs
 
@@ -45,59 +47,61 @@ read_metadata <- function(googlesheets_link,
   # If there are duplicated values, trigger an error
   if (length(duplicated_sample_ids) > 0) {
     duplicated_sample_ids <- unique(duplicated_sample_ids)
-    stop(paste("Duplicated sample names detected for:", paste(duplicated_sample_ids, collapse = ", ")))
+    stop(paste(
+      "Duplicated sample names detected for:",
+      paste(duplicated_sample_ids, collapse = ", ")
+    ))
   }
 
-
-
-
   #get count sheet and explicitly ask for all needed columns
-  dat_count <- googlesheets4::read_sheet(googlesheets_link,
-                          sheet = "2. Counts") %>%
+  dat_count <- googlesheets4::read_sheet(
+    googlesheets_link,
+    sheet = "2. Counts"
+  ) %>%
     janitor::clean_names() %>%
-    dplyr::select(.data$sample_id,
-                  .data$v_zoox,
-                  .data$v_sw,
-                  .data$c1,
-                  .data$c2,
-                  .data$c3,
-                  .data$c4,
-                  .data$c5,
-                  .data$c6)
-
-
+    dplyr::select(
+      .data$sample_id,
+      .data$v_zoox,
+      .data$v_sw,
+      .data$c1,
+      .data$c2,
+      .data$c3,
+      .data$c4,
+      .data$c5,
+      .data$c6
+    )
 
   #get area sheet and explicitly ask for all needed columns
-  dat_area <- googlesheets4::read_sheet(googlesheets_link,
-                         sheet = "3. Area") %>%
+  dat_area <- googlesheets4::read_sheet(
+    googlesheets_link,
+    sheet = "3. Area"
+  ) %>%
     janitor::clean_names() %>%
-    dplyr::select(.data$sample_id,
-                  .data$w1_scratched,
-                  .data$w2_scratched)
-
+    dplyr::select(.data$sample_id, .data$w1_scratched, .data$w2_scratched)
 
   #combine data
   dat_combined <- dplyr::left_join(dat_overview, dat_count, by = "sample_id")
 
   dat_combined <- dplyr::left_join(dat_combined, dat_area, by = "sample_id")
 
-
   # any NA in important columns
   run_na_tests(dat_combined)
 
+  # sub-sample heavier than the whole slurry?
+  test_slurry_weights(dat_combined)
+
   # calculate area
 
-  dat_calulated_area <- get_area(dat_combined,
-                                 method = method)
+  dat_calulated_area <- get_area(dat_combined, method = method)
 
-  dat_combined <- dplyr::left_join(dat_combined,
-                                   dat_calulated_area,
-                                   by = "sample_id")
+  dat_combined <- dplyr::left_join(
+    dat_combined,
+    dat_calulated_area,
+    by = "sample_id"
+  )
 
   return(dat_combined)
 }
-
-
 
 
 #' Test for NA Values in Specific Columns
@@ -121,12 +125,16 @@ read_metadata <- function(googlesheets_link,
 #'
 #' @export
 test_for_na <- function(data, test, col_name) {
-  if (any(eval(parse(text = test), envir = data))){
-
+  if (any(eval(parse(text = test), envir = data))) {
     na_rows <- which(eval(parse(text = test), envir = data))
 
-    warning("\nNA values found in column `",col_name, "` corrsponding to the following rows in `1. Overview&Chl`:\n",
-            paste(na_rows, collapse = "\n"),"\n")
+    warning(
+      "\nNA values found in column `",
+      col_name,
+      "` corrsponding to the following rows in `1. Overview&Chl`:\n",
+      paste(na_rows, collapse = "\n"),
+      "\n"
+    )
   }
 }
 
@@ -137,62 +145,102 @@ test_for_na <- function(data, test, col_name) {
 #'
 #' @param data A data frame to be checked for NA values.
 #'
-run_na_tests <- function(data){
-  test_for_na(data = data,
-              test = 'is.na(type)',
-              col_name = "type")
+run_na_tests <- function(data) {
+  test_for_na(data = data, test = 'is.na(type)', col_name = "type")
 
+  test_for_na(data = data, test = 'is.na(filename)', col_name = "filename")
 
-  test_for_na(data = data,
-              test = 'is.na(filename)',
-              col_name = "filename")
+  test_for_na(data = data, test = 'is.na(m1)', col_name = "m1")
 
+  test_for_na(data = data, test = 'is.na(m2)', col_name = "m2")
 
-  test_for_na(data = data,
-              test = 'is.na(m1)',
-              col_name = "m1")
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(w_slurry1)',
+    col_name = "w_slurry1"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(w_slurry2)',
+    col_name = "w_slurry2"
+  )
 
-  test_for_na(data = data,
-              test = 'is.na(m2)',
-              col_name = "m2")
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(v_zoox)',
+    col_name = "v_zoox"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(v_sw)',
+    col_name = "v_sw"
+  )
 
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(w_slurry1)',
-              col_name = "w_slurry1")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(w_slurry2)',
-              col_name = "w_slurry2")
-
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(v_zoox)',
-              col_name = "v_zoox")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(v_sw)',
-              col_name = "v_sw")
-
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(c1)',
-              col_name = "c1")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(c2)',
-              col_name = "c2")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(c3)',
-              col_name = "c3")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(c4)',
-              col_name = "c4")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(c5)',
-              col_name = "c5")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(c6)',
-              col_name = "c6")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(w1_scratched)',
-              col_name = "w1_scratched")
-  test_for_na(data = data,
-              test = 'type == "sample" & is.na(w2_scratched)',
-              col_name = "w2_scratched")
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(c1)',
+    col_name = "c1"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(c2)',
+    col_name = "c2"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(c3)',
+    col_name = "c3"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(c4)',
+    col_name = "c4"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(c5)',
+    col_name = "c5"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(c6)',
+    col_name = "c6"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(w1_scratched)',
+    col_name = "w1_scratched"
+  )
+  test_for_na(
+    data = data,
+    test = 'type == "sample" & is.na(w2_scratched)',
+    col_name = "w2_scratched"
+  )
 }
 
+#' Test for Impossible Slurry Weights
+#'
+#' The sub-sample (`w_slurry2`) is part of the whole slurry (`w_slurry1`), so it cannot be heavier.
+#' This function warns if it is, and lists the samples with both weights.
+#'
+#' @param data A data frame with the columns `sample_id`, `w_slurry1` and `w_slurry2`.
+#'
+test_slurry_weights <- function(data) {
+  wrong <- which(data$w_slurry1 < data$w_slurry2)
+
+  if (length(wrong) > 0) {
+    warning(
+      "\n`w_slurry1` (whole slurry) is smaller than `w_slurry2` (sub-sample) for:\n",
+      paste0(
+        data$sample_id[wrong],
+        " (",
+        data$w_slurry1[wrong],
+        " < ",
+        data$w_slurry2[wrong],
+        ")",
+        collapse = "\n"
+      ),
+      "\n"
+    )
+  }
+}

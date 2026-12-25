@@ -6,7 +6,7 @@
 \usage{
 normalise_counts_per_area(
   data,
-  v_ml_count = 0.01,
+  v_ul_count = 0.1,
   v_ml_sw_added = 3,
   v_ml_sw_pipetted = 1
 )
@@ -14,7 +14,7 @@ normalise_counts_per_area(
 \arguments{
 \item{data}{A data frame containing the cell counts and other relevant measurements. It should have columns \code{c1} to \code{c6} representing count replicates, \code{v_zoox}, \code{v_sw}, \code{w1}, \code{w2}, and \code{area}.}
 
-\item{v_ml_count}{A numeric value representing the volume in milliliters added into the counting chamber. Default is 0.01 mL (= 10 µL).}
+\item{v_ul_count}{A numeric value representing the volume in microliters added into the counting chamber. Default is 0.1 µL.}
 
 \item{v_ml_sw_added}{A numeric value representing the volume in milliliters of seawater added. Default is 3 mL.}
 
@@ -38,8 +38,8 @@ data <- data.frame(
   c6 = c(130, 180),
   v_zoox = c(1, 1),
   v_sw = c(2, 2),
-  w1 = c(0.5, 0.5),
-  w2 = c(1, 1),
+  w_slurry1 = c(0.5, 0.5),
+  w_slurry2 = c(1, 1),
   area = c(10, 15)
 )
 normalise_counts_per_area(data)
