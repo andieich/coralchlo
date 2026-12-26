@@ -171,7 +171,7 @@ normalise_chl_per_area <- function(
     dplyr::mutate(chl_a_per_cm2 = .data$chl_a_per_sample / .data$area) %>%
     #and filled up with 3 mL SSW, 1 mL of SSW was centrifuged and 1 mL acetone added, 0.5 mL acetone measured.
     # This is the absolute amount in the 40 mL that were centrifuged
-    # (w2 / w1) is multiplied to consider that V_slurry was more than 40 mL
+    # (w1 / w2) is multiplied to consider that V_slurry was more than 40 mL
 
     #similarly, calculate chl c2
     dplyr::mutate(
