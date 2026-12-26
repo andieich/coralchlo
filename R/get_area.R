@@ -30,7 +30,7 @@ get_area <- function(data, method){
   # Some tests
 
   # w1_scratched higher than w2_scratched
-  if (any(data$w1_scratched > data$w2_scratched)){
+  if (any(data$w1_scratched > data$w2_scratched, na.rm = TRUE)){
     warning("\nFor the following samples, `w1_scratched` is higher than `w2_scratched`:\n",
             paste(data$sample_id[which(data$w1_scratched > data$w2_scratched)], collapse = "\n"),"\n")
   }

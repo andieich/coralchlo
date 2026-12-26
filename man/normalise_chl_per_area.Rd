@@ -43,8 +43,8 @@ This function calculates the chlorophyll (a + c2) concentration in a coral fragm
 data <- data.frame(
   sample_id = c("sample1", "sample2"),
   type = c("sample", "sample"),
-  w1 = c(0.5, 0.5),
-  w2 = c(1, 1),
+  w1 = c(1, 1),
+  w2 = c(0.5, 0.5),
   area = c(10, 15),
   filename = c("file1", "file2"),
   m1 = c(1, 2),

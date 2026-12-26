@@ -24,8 +24,8 @@
 #'   c6 = c(130, 180),
 #'   v_zoox = c(1, 1),
 #'   v_sw = c(2, 2),
-#'   w_slurry1 = c(0.5, 0.5),
-#'   w_slurry2 = c(1, 1),
+#'   w_slurry1 = c(1, 1),
+#'   w_slurry2 = c(0.5, 0.5),
 #'   area = c(10, 15)
 #' )
 #' normalise_counts_per_area(data)
