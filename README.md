@@ -13,7 +13,7 @@ The package can be installed with the `devtools` package:
 devtools::install_github("andieich/coralchlo")
 ```
 
-The current version is 0.0.0.7.
+The current version is 0.0.0.8.
 
 After installation, you can load the package and download the metadata
 sheet. During this the import of the sheet, some basic test are done to
@@ -67,16 +67,16 @@ head(dat_chla, n = 10)
 ```
 
        sample_id measurement_replicate chl_a_per_cm2 chl_c2_per_cm2 chl_tot_per_cm2
-    1   2TSML27P                    m1      1.623838      0.1974951        1.821333
-    2   2TSML27P                    m2      1.623838      0.1974951        1.821333
-    3   2TSPL07P                    m1      1.549499      0.1820674        1.731566
-    4   2TSPL07P                    m2      1.553081      0.1809296        1.734011
-    5   2TSAL09P                    m1      2.446933      0.2562347        2.703167
-    6   2TSAL09P                    m2      2.446933      0.2562347        2.703167
-    7   2TSML26P                    m1      3.853164      0.3458726        4.199037
-    8   2TSML26P                    m2      3.853164      0.3458726        4.199037
-    9   2TSAL07P                    m1      3.416526      0.3199191        3.736445
-    10  2TSAL07P                    m2      3.416292      0.3298182        3.746110
+    1   2TSML27P                    m1      3.397113      0.4131650        3.810278
+    2   2TSML27P                    m2      3.397113      0.4131650        3.810278
+    3   2TSPL07P                    m1      2.358862      0.2771682        2.636030
+    4   2TSPL07P                    m2      2.364315      0.2754362        2.639752
+    5   2TSAL09P                    m1      5.041056      0.5278828        5.568939
+    6   2TSAL09P                    m2      5.041056      0.5278828        5.568939
+    7   2TSML26P                    m1      5.270775      0.4731219        5.743897
+    8   2TSML26P                    m2      5.270775      0.4731219        5.743897
+    9   2TSAL07P                    m1      5.248181      0.4914328        5.739613
+    10  2TSAL07P                    m2      5.247821      0.5066390        5.754460
 
 Similarly, the Symbiodiniaceae counts are normalized for the surface
 area of the coral fragment. Since six measurements are taken per sample,
@@ -88,13 +88,13 @@ head(dat_counts, n = 10)
 ```
 
        sample_id count_replicate count_per_cm2
-    1   2TSML27P              c1       2340544
-    2   2TSML27P              c2       2167170
-    3   2TSML27P              c3       2600604
-    4   2TSML27P              c4       2080483
-    5   2TSML27P              c5       2687291
-    6   2TSML27P              c6       2253857
-    7   2TSPL07P              c1       2977569
-    8   2TSPL07P              c2       3447712
-    9   2TSPL07P              c3       2899212
-    10  2TSPL07P              c4       2429070
+    1   2TSML27P              c1      489648.0
+    2   2TSML27P              c2      453377.8
+    3   2TSML27P              c3      544053.4
+    4   2TSML27P              c4      435242.7
+    5   2TSML27P              c5      562188.5
+    6   2TSML27P              c6      471512.9
+    7   2TSPL07P              c1      453286.8
+    8   2TSPL07P              c2      524858.4
+    9   2TSPL07P              c3      441358.2
+    10  2TSPL07P              c4      369786.6

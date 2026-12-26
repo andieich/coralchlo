@@ -54,7 +54,7 @@ get_area <- function(data, method){
 
   data <- data %>%
     dplyr::mutate(delta_w = .data$w2_scratched - .data$w1_scratched,
-                  area = intercept + .data$delta_w * slope) %>%
+                  area = dplyr::if_else(.data$delta_w > 0, intercept + .data$delta_w * slope, NA_real_)) %>%
     dplyr::select(.data$sample_id, .data$area)
 
     return(data)
