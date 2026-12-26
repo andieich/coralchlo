@@ -50,13 +50,13 @@ or to a folder specified in `download_directory`. All files in
 The values are blank-corrected. To ensure that the blank values make
 sense, they are plotted for all wavelengths and photometer files. This
 can be skipped by setting `plot = FALSE` in the
-`normalise_chla_per_area()` function. The area data is used to normalize
+`normalise_chl_per_area()` function. The area data is used to normalize
 the chlorophyll concentration for the surface area of the coral
 fragment. For each sample, two measurements were taken, therefore two
 chlorophyll a and c2 concentrations will be exported.
 
 ``` r
-dat_chla <- normalise_chla_per_area(dat_overview,
+dat_chla <- normalise_chl_per_area(dat_overview,
                                     path_to_biotekfolder = "example_path")
 ```
 

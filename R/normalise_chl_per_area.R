@@ -32,7 +32,7 @@
 #'   m2 = c(3, 4)
 #' )
 #' path_to_biotekfolder <- "path/to/biotek/files"
-#' normalise_chla_per_area(data, path_to_biotekfolder = path_to_biotekfolder)
+#' normalise_chl_per_area(data, path_to_biotekfolder = path_to_biotekfolder)
 #' }
 #'
 #' @export

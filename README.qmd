@@ -45,11 +45,11 @@ Then, the chlorophyll a concentration is calculated based on the absorption meas
 
 The photometer files (`.csv`) can be store in Google Drive or locally. If they are stored locally, `path_to_biotekfolder`, is the path to the folder containing these files. If they are stored in Google Drive, `path_to_biotekfolder` is the path within the Google Drive to the folder containing the photometer files. If you use Google Drive, set `is_googledrive = TRUE`. The files are downloaded to a temporary folder or to a folder specified in `download_directory`. All files in `download_directory` will be replaced.
 
-The values are blank-corrected. To ensure that the blank values make sense, they are plotted for all wavelengths and photometer files. This can be skipped by setting `plot = FALSE` in the `normalise_chla_per_area()` function. The area data is used to normalize the chlorophyll concentration for the surface area of the coral fragment. For each sample, two measurements were taken, therefore two chlorophyll a and c2 concentrations will be exported.
+The values are blank-corrected. To ensure that the blank values make sense, they are plotted for all wavelengths and photometer files. This can be skipped by setting `plot = FALSE` in the `normalise_chl_per_area()` function. The area data is used to normalize the chlorophyll concentration for the surface area of the coral fragment. For each sample, two measurements were taken, therefore two chlorophyll a and c2 concentrations will be exported.
 
 ```{r}
 #| eval: false
-dat_chla <- normalise_chla_per_area(dat_overview,
+dat_chla <- normalise_chl_per_area(dat_overview,
                                     path_to_biotekfolder = "example_path")
 
 ```
